@@ -6,12 +6,15 @@ A free, independent macOS client for [OpenTickly](https://github.com/CorrectRoad
   <img src="docs/screenshots/tracker.png" width="420" alt="Running timer in the Studio workspace above personal time entries grouped by day">
 </p>
 
-## Track time
+## Features
 
-- Choose a project, click any tags you want, and use the **$** button to mark the entry as billable. The app remembers these choices and your workspace for the next session.
-- Click **Play** beside a previous entry to start a new session with its description, project, tags, and billing setting.
-- If you belong to multiple workspaces, switch between them in the header. The log shows your own entries and daily totals for the selected workspace.
-- Entries and the running timer refresh every 30 seconds. Click **Sync all** to also refresh workspaces, projects, and tags.
+- Connect to your own OpenTickly instance with a custom URL and API token.
+- Start and stop timers with a task description.
+- Resume any previous entry with one click.
+- Switch workspaces, select a project, and add tags.
+- Mark entries as billable or non-billable.
+- See elapsed time in the macOS menu bar and Dock.
+- Review your entries by day, with daily totals and automatic sync.
 
 ## Connect your account
 

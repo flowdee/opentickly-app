@@ -1,13 +1,24 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?><!-- sparkle-sign-warning:
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<!-- sparkle-sign-warning:
 IMPORTANT: This file was signed by Sparkle. Any modifications to this file requires re-signing this file with generate_appcast or sign_update! The signed signature will be embedded at the end of this file.
---><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
-  <channel>
-    <title>OpenTickly for Mac</title>
-    <link>https://github.com/flowdee/opentickly-app/releases</link>
-    <description>Stable macOS releases of OpenTickly for Mac.</description>
-    <language>en</language>
-  </channel>
-</rss><!-- sparkle-signatures:
-edSignature: 3FB/alWuINzQzjv5+dBVqdueeCE0rKvuiR8OT9GjYJlKdElxxp7SReaxczfBJIb7tdD69QQHjVPCRHqi2tClAg==
-length: 620
+-->
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+    <channel>
+        <title>OpenTickly for Mac</title>
+        <link>https://github.com/flowdee/opentickly-app/releases</link>
+        <description>Stable macOS releases of OpenTickly for Mac.</description>
+        <language>en</language>
+        <item>
+            <title>0.1.1</title>
+            <pubDate>Wed, 02 Dec 2026 10:11:13 +0100</pubDate>
+            <sparkle:version>2</sparkle:version>
+            <sparkle:shortVersionString>0.1.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/flowdee/opentickly-app/releases/download/v0.1.1/OpenTickly-v0.1.1-macOS.zip" length="18799840" type="application/octet-stream" sparkle:edSignature="MVyV5mtba3OOZ+aZFJoeANzUOGkAu2D7mmQCgqzpHsLVq372UZDP5Jfcjo+3DDO+U91jZPolLJrurOfANXP6CA=="/>
+        </item>
+    </channel>
+</rss>
+<!-- sparkle-signatures:
+edSignature: s9ncMT+mE1f0fJxMGWGec2LYN11NJX769KXFOTvKyRUvgcNvTC65Ki5Y2qmxAcOCi9V7Tbnm86jHKaY2JYwEDw==
+length: 1259
 -->

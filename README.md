@@ -18,7 +18,7 @@ A free, independent macOS client for [OpenTickly](https://github.com/CorrectRoad
 
 ## Install on macOS
 
-Download the macOS ZIP from the [latest release](https://github.com/flowdee/opentickly-app/releases/latest), unzip it, and move OpenTickly to Applications.
+[Download OpenTickly for macOS (.dmg)](https://github.com/flowdee/opentickly-app/releases/latest/download/OpenTickly-macOS.dmg). Open the disk image and drag OpenTickly to Applications.
 
 ## Connect your account
 

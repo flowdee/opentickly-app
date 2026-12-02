@@ -16,6 +16,10 @@ A free, independent macOS client for [OpenTickly](https://github.com/CorrectRoad
 - See elapsed time in the macOS menu bar and Dock.
 - Review your entries by day, with daily totals and automatic sync.
 
+## Install on macOS
+
+Download the macOS ZIP from the [latest release](https://github.com/flowdee/opentickly-app/releases/latest), unzip it, and move OpenTickly to Applications.
+
 ## Connect your account
 
 1. In the OpenTickly web app, open **Profile → API Token** and copy your token.
@@ -30,7 +34,7 @@ Choose **OpenTickly → Check for Updates…** to check GitHub for a newer build
 
 ## Run from source
 
-The Mac client is currently available as source. On a Mac with Xcode and Flutter installed, use a Flutter SDK that includes Dart 3.13.4 or a compatible newer 3.x version.
+On a Mac with Xcode and Flutter installed, use a Flutter SDK that includes Dart 3.13.4 or a compatible newer 3.x version.
 
 ```sh
 git clone https://github.com/flowdee/opentickly-app.git

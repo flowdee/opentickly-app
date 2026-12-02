@@ -12,6 +12,7 @@ class Server extends TrackApi {
     {'id': 1, 'name': 'Privat'},
     {'id': 3, 'name': 'Personal Workspace', 'organization_id': 9},
   ];
+  final extraProjects = <Json>[];
   final calls = <String>[];
   Json? running;
   bool failStop = false;
@@ -38,6 +39,7 @@ class Server extends TrackApi {
         path.startsWith('workspaces/3/projects?')) {
       return [
         {'id': 12, 'workspace_id': 3, 'name': 'Studio'},
+        ...extraProjects,
       ];
     }
     if (path.startsWith('me/tags?') || path.startsWith('workspaces/3/tags?')) {
@@ -113,6 +115,19 @@ void main() {
       expect(find.text('Entwurf'), findsOneWidget);
       await tester.tap(find.byTooltip('Projekt auswählen'));
       await tester.pumpAndSettle();
+      final projectSearch = find.widgetWithText(
+        TextField,
+        'Projekte durchsuchen …',
+      );
+      expect(
+        tester.getTopLeft(projectSearch).dy,
+        greaterThan(
+          tester.getBottomLeft(find.byTooltip('Projekt auswählen')).dy,
+        ),
+      );
+      await tester.enterText(projectSearch, 'TuD');
+      await tester.pumpAndSettle();
+      expect(find.text('Ohne Projekt'), findsNothing);
       await tester.tap(find.text('Studio').last);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Tags'));
@@ -120,15 +135,32 @@ void main() {
       await tester.tap(find.text('Design'));
       await tester.pumpAndSettle();
       expect(jsonDecode(saved!)['defaults']['tag_ids'], [17]);
-      final review = find.widgetWithText(CheckboxMenuButton, 'Review');
+      final tagSearch = find.widgetWithText(TextField, 'Tags durchsuchen …');
+      await tester.enterText(tagSearch, 'missing');
+      await tester.pumpAndSettle();
+      expect(find.text('Keine Treffer'), findsOneWidget);
+      await tester.enterText(tagSearch, 'viE');
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(CheckboxListTile, 'Design'), findsNothing);
+      final review = find.widgetWithText(CheckboxListTile, 'Review');
       await tester.tap(review);
       await tester.pumpAndSettle();
-      expect(tester.widget<CheckboxMenuButton>(review).value, true);
+      expect(tester.widget<CheckboxListTile>(review).value, true);
       expect(jsonDecode(saved!)['defaults']['tag_ids'], [17, 18]);
       await tester.tap(review);
       await tester.pumpAndSettle();
-      expect(tester.widget<CheckboxMenuButton>(review).value, false);
+      expect(tester.widget<CheckboxListTile>(review).value, false);
       expect(jsonDecode(saved!)['defaults']['tag_ids'], [17]);
+      await tester.enterText(tagSearch, '');
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<CheckboxListTile>(
+              find.widgetWithText(CheckboxListTile, 'Design'),
+            )
+            .value,
+        true,
+      );
       expect(find.text('Übernehmen'), findsNothing);
       expect(find.text('Abbrechen'), findsNothing);
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
@@ -226,7 +258,8 @@ void main() {
       await launch();
       expect(find.byTooltip('Workspace auswählen'), findsNothing);
       expect(find.text('Studio'), findsOneWidget);
-      expect(find.text('Studio · Design · Abrechenbar'), findsOneWidget);
+      expect(find.text('Studio · Abrechenbar'), findsOneWidget);
+      expect(find.text('Tags: Design'), findsOneWidget);
       expect(
         tester.widget<TextField>(find.byType(TextField)).controller!.text,
         isEmpty,
@@ -251,6 +284,74 @@ void main() {
       expect(find.byTooltip('Workspace auswählen'), findsNothing);
       expect(find.text('Projekt'), findsOneWidget);
       expect(jsonDecode(saved)['defaults']['workspace_id'], 3);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+  testWidgets(
+    'Long project lists stay below the anchor at the minimum window size',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(420, 360));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final server = Server(
+        Uri.parse('https://test.invalid/api/v9/'),
+        'fixture',
+      );
+      server.workspaces.removeAt(0);
+      for (var i = 0; i < 80; i++) {
+        server.extraProjects.add({
+          'id': 100 + i,
+          'workspace_id': 3,
+          'name': 'Website project $i',
+        });
+      }
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(mac, (
+        call,
+      ) async {
+        if (call.method == 'read') {
+          return jsonEncode({
+            'url': server.base.toString(),
+            'token': server.token,
+          });
+        }
+        return null;
+      });
+      await tester.pumpWidget(
+        OpenTicklyApp(initialLanguage: 'en', client: (_, _) => server),
+      );
+      await tester.pumpAndSettle();
+      final trigger = find.byTooltip('Choose project');
+      final anchor = tester.getRect(trigger);
+      await tester.tap(trigger);
+      await tester.pumpAndSettle();
+      final search = find.widgetWithText(TextField, 'Search projects…');
+      final searchBounds = tester.getRect(search);
+      expect(searchBounds.top, greaterThan(anchor.bottom));
+      expect(tester.getRect(trigger), anchor);
+      final list = find.ancestor(
+        of: find.widgetWithText(ListTile, 'No project'),
+        matching: find.byType(ListView),
+      );
+      expect(tester.getBottomLeft(list).dy, lessThanOrEqualTo(360));
+      final scrollElement = find
+          .descendant(of: list, matching: find.byType(Scrollable))
+          .evaluate()
+          .single;
+      final scroll = find.byElementPredicate(
+        (element) => element == scrollElement,
+      );
+      final last = find.widgetWithText(ListTile, 'Website project 79');
+      await tester.scrollUntilVisible(
+        last,
+        180,
+        scrollable: scroll,
+        maxScrolls: 60,
+      );
+      await tester.pumpAndSettle();
+      expect(tester.getRect(search), searchBounds);
+      await tester.tap(last);
+      await tester.pumpAndSettle();
+      expect(search, findsNothing);
+      expect(find.text('Website project 79'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     },
   );

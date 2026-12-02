@@ -191,6 +191,24 @@ abstract class AppLocalizations {
   /// **'Choose project'**
   String get chooseProject;
 
+  /// No description provided for @searchProjects.
+  ///
+  /// In en, this message translates to:
+  /// **'Search projects…'**
+  String get searchProjects;
+
+  /// No description provided for @searchTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Search tags…'**
+  String get searchTags;
+
+  /// No description provided for @noMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches'**
+  String get noMatches;
+
   /// No description provided for @emptyProjects.
   ///
   /// In en, this message translates to:

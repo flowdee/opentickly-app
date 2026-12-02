@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import 'track_api.dart' hide Row;
 import 'log_view.dart';
+import 'search_picker.dart';
 import 'web_style.dart';
 import 'l10n/app_localizations.dart';
 
@@ -583,11 +584,17 @@ class _TrackerState extends State<Tracker> with WidgetsBindingObserver {
                 if (projects.isEmpty && pname == null)
                   EmptyChoice(Icons.folder_open_outlined, strings.emptyProjects)
                 else
-                  PopupMenuButton<int>(
-                    borderRadius: Pill.radius,
+                  SearchPicker(
+                    key: ValueKey(('projects', workspace, active?['id'])),
+                    options: {
+                      0: strings.noProject,
+                      for (final p in projects) p['id']: p['name'],
+                    },
+                    selected: {pid ?? 0},
                     enabled: !locked,
                     tooltip: strings.chooseProject,
-                    onSelected: (id) {
+                    searchHint: strings.searchProjects,
+                    onSelect: (id) {
                       if (workspaceOf(active) != workspace &&
                           (id == 0 ||
                               catalog
@@ -596,21 +603,6 @@ class _TrackerState extends State<Tracker> with WidgetsBindingObserver {
                         changeDefaults(() => project = id == 0 ? null : id);
                       }
                     },
-                    itemBuilder: (_) => [
-                      PopupMenuItem(
-                        value: 0,
-                        child: MenuLabel(
-                          strings.noProject,
-                          selected: pid == null,
-                        ),
-                      ),
-                      ...projects.map(
-                        (p) => PopupMenuItem<int>(
-                          value: p['id'],
-                          child: MenuLabel(p['name'], selected: pid == p['id']),
-                        ),
-                      ),
-                    ],
                     child: Pill(
                       Icons.folder_open_outlined,
                       pname ?? strings.project,
@@ -620,17 +612,24 @@ class _TrackerState extends State<Tracker> with WidgetsBindingObserver {
                 if (activeTags.isEmpty && tagNames.isEmpty)
                   EmptyChoice(Icons.sell_outlined, strings.emptyTags)
                 else
-                  _TagMenu(
-                    key: ValueKey((workspace, active?['id'])),
-                    items: activeTags,
+                  SearchPicker(
+                    key: ValueKey(('tags', workspace, active?['id'])),
+                    multiple: true,
+                    options: {
+                      for (final tag in activeTags) tag['id']: tag['name'],
+                    },
                     selected: selectedTags,
                     enabled: !locked,
-                    label: tagNames.isEmpty
-                        ? strings.tags
-                        : tagNames.join(', '),
-                    onToggle: (id) => changeDefaults(() {
+                    tooltip: strings.tags,
+                    searchHint: strings.searchTags,
+                    onSelect: (id) => changeDefaults(() {
                       if (!selectedTags.remove(id)) selectedTags.add(id);
                     }),
+                    child: Pill(
+                      Icons.sell_outlined,
+                      tagNames.isEmpty ? strings.tags : tagNames.join(', '),
+                      selectedTags.isNotEmpty,
+                    ),
                   ),
                 Semantics(
                   toggled: e?['billable'] ?? billable,
@@ -887,75 +886,4 @@ class EmptyChoice extends StatelessWidget {
       child: Pill(icon, label, false, disabled: true),
     ),
   );
-}
-
-class _TagMenu extends StatefulWidget {
-  final Iterable<Json> items;
-  final Set<int> selected;
-  final String label;
-  final bool enabled;
-  final ValueChanged<int> onToggle;
-  const _TagMenu({
-    super.key,
-    required this.items,
-    required this.selected,
-    required this.label,
-    required this.enabled,
-    required this.onToggle,
-  });
-  @override
-  State<_TagMenu> createState() => _TagMenuState();
-}
-
-class _TagMenuState extends State<_TagMenu> {
-  final buttonFocus = FocusNode();
-  final firstTagFocus = FocusNode();
-
-  @override
-  void dispose() {
-    buttonFocus.dispose();
-    firstTagFocus.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return MenuAnchor(
-      childFocusNode: buttonFocus,
-      onOpen: firstTagFocus.requestFocus,
-      alignmentOffset: const Offset(0, 5),
-      menuChildren: [
-        for (final tag in widget.items)
-          CheckboxMenuButton(
-            focusNode: tag == widget.items.first ? firstTagFocus : null,
-            style: MenuItemButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(7),
-              ),
-            ),
-            closeOnActivate: false,
-            value: widget.selected.contains(tag['id']),
-            onChanged: widget.enabled
-                ? (_) => widget.onToggle(tag['id'])
-                : null,
-            child: Text(
-              tag['name'],
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-      ],
-      builder: (context, menu, _) => InkWell(
-        borderRadius: Pill.radius,
-        focusNode: buttonFocus,
-        onTap: widget.enabled ? (menu.isOpen ? menu.close : menu.open) : null,
-        child: Pill(
-          Icons.sell_outlined,
-          widget.label,
-          widget.selected.isNotEmpty,
-        ),
-      ),
-    );
-  }
 }

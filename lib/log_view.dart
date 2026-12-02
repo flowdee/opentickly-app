@@ -124,8 +124,6 @@ class EntryLog extends StatelessWidget {
         final meta = [
           projectLabel,
           if (entry['client_name'] != null) entry['client_name'],
-          names.isEmpty ? strings.noTags : names.join(', '),
-          entry['billable'] == true ? strings.billable : strings.nonBillable,
         ].join(' · ');
         rows.add(
           Container(
@@ -146,10 +144,27 @@ class EntryLog extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 3),
-                  Text(
-                    meta,
+                  Text.rich(
+                    TextSpan(
+                      text: '$meta · ',
+                      children: [
+                        TextSpan(
+                          text: entry['billable'] == true
+                              ? strings.billable
+                              : strings.nonBillable,
+                          style: entry['billable'] == true
+                              ? const TextStyle(color: accentStrong)
+                              : null,
+                        ),
+                      ],
+                    ),
                     style: const TextStyle(color: muted, fontSize: 12),
                   ),
+                  if (names.isNotEmpty)
+                    Text(
+                      '${strings.tags}: ${names.join(', ')}',
+                      style: const TextStyle(color: muted, fontSize: 12),
+                    ),
                 ],
               ),
               right: Row(

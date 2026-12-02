@@ -57,6 +57,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get chooseProject => 'Projekt auswählen';
 
   @override
+  String get searchProjects => 'Projekte durchsuchen …';
+
+  @override
+  String get searchTags => 'Tags durchsuchen …';
+
+  @override
+  String get noMatches => 'Keine Treffer';
+
+  @override
   String get emptyProjects => 'Keine Projekte vorhanden';
 
   @override

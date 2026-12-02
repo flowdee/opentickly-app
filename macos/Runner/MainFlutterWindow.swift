@@ -20,7 +20,7 @@ class MainFlutterWindow: NSWindow {
     contentMinSize = NSSize(width: 420, height: 360)
     let frameName = "OpenTicklyTracker"
     if !setFrameUsingName(frameName) {
-      setContentSize(NSSize(width: 520, height: 590))
+      setContentSize(NSSize(width: 520, height: 650))
       let mouse = NSEvent.mouseLocation
       if let screen = NSScreen.screens.first(where: { $0.frame.contains(mouse) }) ?? NSScreen.main {
         let area = screen.visibleFrame

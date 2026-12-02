@@ -125,6 +125,20 @@ void main() {
           tester.getBottomLeft(find.byTooltip('Projekt auswählen')).dy,
         ),
       );
+      final tagSearch = find.widgetWithText(TextField, 'Tags durchsuchen …');
+      await tester.tap(find.text('Tags'));
+      await tester.pumpAndSettle();
+      expect(projectSearch, findsNothing);
+      expect(tagSearch, findsOneWidget);
+      await tester.tap(find.byTooltip('Projekt auswählen'));
+      await tester.pumpAndSettle();
+      expect(tagSearch, findsNothing);
+      expect(projectSearch, findsOneWidget);
+      await tester.tap(find.text('Entwurf'));
+      await tester.pumpAndSettle();
+      expect(projectSearch, findsNothing);
+      await tester.tap(find.byTooltip('Projekt auswählen'));
+      await tester.pumpAndSettle();
       await tester.enterText(projectSearch, 'TuD');
       await tester.pumpAndSettle();
       expect(find.text('Ohne Projekt'), findsNothing);
@@ -135,7 +149,6 @@ void main() {
       await tester.tap(find.text('Design'));
       await tester.pumpAndSettle();
       expect(jsonDecode(saved!)['defaults']['tag_ids'], [17]);
-      final tagSearch = find.widgetWithText(TextField, 'Tags durchsuchen …');
       await tester.enterText(tagSearch, 'missing');
       await tester.pumpAndSettle();
       expect(find.text('Keine Treffer'), findsOneWidget);
@@ -199,11 +212,14 @@ void main() {
         ...server.log.single,
         'id': 43,
         'description': 'Aus dem Web',
+        'client_name': 'Teststudio',
+        'billable': false,
       });
       server.calls.clear();
       await tester.pump(const Duration(seconds: 30));
       await tester.pump();
       expect(find.text('Aus dem Web'), findsOneWidget);
+      expect(find.text('Studio · Teststudio'), findsOneWidget);
       expect(server.calls, ['me/time_entries', 'me/time_entries/current']);
       expect(jsonDecode(saved!)['defaults'], {
         'workspace_id': 3,

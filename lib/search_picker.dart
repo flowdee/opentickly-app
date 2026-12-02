@@ -72,6 +72,7 @@ class _SearchPickerState extends State<SearchPicker> {
           width: width,
           child: TapRegion(
             groupId: info.tapRegionGroupId,
+            onTapOutside: (_) => menu.close(),
             child: CallbackShortcuts(
               bindings: {
                 const SingleActivator(LogicalKeyboardKey.escape): () {

@@ -146,16 +146,15 @@ class EntryLog extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text.rich(
                     TextSpan(
-                      text: '$meta · ',
+                      text: meta,
                       children: [
-                        TextSpan(
-                          text: entry['billable'] == true
-                              ? strings.billable
-                              : strings.nonBillable,
-                          style: entry['billable'] == true
-                              ? const TextStyle(color: accentStrong)
-                              : null,
-                        ),
+                        if (entry['billable'] == true) ...[
+                          const TextSpan(text: ' · '),
+                          TextSpan(
+                            text: strings.billable,
+                            style: const TextStyle(color: accentStrong),
+                          ),
+                        ],
                       ],
                     ),
                     style: const TextStyle(color: muted, fontSize: 12),
